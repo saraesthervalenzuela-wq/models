@@ -1,0 +1,18 @@
+model Log {
+  id           String         @id @default(uuid())
+  userId       String
+  action       Action
+  model        Model
+  recordId     String         @db.VarChar(36)
+  oldData      Json?
+  newData      Json?
+  createdAt    DateTime       @default(now())
+  clientsQueue ClientsQueue[]
+  user         User           @relation(fields: [userId], references: [id], onDelete: NoAction)
+  syncQueue    SyncQueue[]
+
+  @@index([userId])
+  @@index([createdAt])
+  @@index([model, recordId])
+  @@map("logs")
+}

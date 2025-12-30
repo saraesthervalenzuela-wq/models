@@ -1,0 +1,69 @@
+model User {
+  id                    String                 @id @unique @default(uuid())
+  email                 String                 @unique @db.VarChar(255)
+  username              String                 @unique @db.VarChar(50)
+  password              String                 @db.VarChar(255)
+  role                  Role                   @default(USER)
+  avatar                String?                @db.VarChar(255)
+  createdAt             DateTime               @default(now())
+  updatedAt             DateTime               @updatedAt
+  areaId                String?
+  departmentId          String?
+  deleted               Boolean                @default(false)
+  emailVerified         DateTime?
+  isTwoFactorEnabled    Boolean                @default(false)
+  twoFactorConfirmation TwoFactorConfirmation?
+  clients               Client[]               @relation("ClientCreatedBy")
+  logs                  Log[]
+  passwordHistory       PasswordHistory[]
+  passwordResets        PasswordReset[]
+  requisitionApprovals  RequisitionApproval[]
+  requisitions          Requisition[]
+  quotationsCreated     Quotation[]            @relation("QuotationCreatedBy")
+  quotationsApproved    Quotation[]            @relation("QuotationApprovedBy")
+  area                  Area?                  @relation(fields: [areaId], references: [id])
+  department            Department?            @relation(fields: [departmentId], references: [id])
+
+  @@index([email])
+  @@index([username])
+  @@index([id])
+  @@index([areaId])
+  @@index([departmentId])
+  @@map("users")
+}
+
+model VerificationToken {
+  id      String   @id @unique @default(cuid())
+  email   String
+  token   String   @unique
+  expires DateTime
+
+  @@unique([email, token, id])
+  @@index([email])
+}
+
+model PasswordResetToken {
+  id      String   @id @unique @default(cuid())
+  email   String
+  token   String   @unique
+  expires DateTime
+
+  @@unique([email, token, id])
+  @@index([email])
+}
+
+model TwoFactorToken {
+  id      String   @id @unique @default(cuid())
+  email   String
+  token   String   @unique
+  expires DateTime
+
+  @@unique([email, token])
+  @@index([email])
+}
+
+model TwoFactorConfirmation {
+  id     String @id @default(cuid())
+  userId String @unique
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+}

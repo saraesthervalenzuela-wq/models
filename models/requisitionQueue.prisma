@@ -1,0 +1,21 @@
+model RequisitionQueue {
+  id            String                 @id @default(uuid())
+  createdAt     DateTime               @default(now())
+  updatedAt     DateTime               @updatedAt
+  requisitionId String?                @unique
+  qbXml         String                 @db.Text
+  jsonData      Json
+  error         String?                @db.Text
+  retries       Int                    @default(0)
+  status        RequisitionQueueStatus @default(PENDING)
+  requisition   Requisition?           @relation(fields: [requisitionId], references: [id], onDelete: Cascade)
+
+  @@index([requisitionId])
+  @@map("requisition_queue")
+}
+
+enum RequisitionQueueStatus {
+  PENDING
+  COMPLETED
+  FAILED
+}

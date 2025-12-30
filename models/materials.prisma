@@ -1,0 +1,51 @@
+model Material {
+  id               Int               @id @default(autoincrement())
+  name             String
+  description      String?           @db.Text
+  notes            String?           @db.Text
+  price            Float
+  categoryId       String
+  unitId           String?
+  status           StatusEnum        @default(ACTIVE)
+  supplierId       String
+  dollarPrice      Float?
+  currency         CurrencyEnum      @default(USD)
+  code_qb          String?
+  account          String?           @db.VarChar(255)
+  deleted          Boolean           @default(false)
+  qbListId         String?           @db.VarChar(255)
+  qbEditSequence   String?           @db.VarChar(255)
+  country          CountryEnum       @default(US)
+  itemsQueue       ItemsQueue?
+  stocks           MaterialStock[]
+  category         Category          @relation(fields: [categoryId], references: [id])
+  supplier         Supplier          @relation(fields: [supplierId], references: [id])
+  unit             Unit?             @relation(fields: [unitId], references: [id])
+  requisitionItems RequisitionItem[]
+  quotationItems   QuotationItem[]
+
+  @@index([name])
+  @@index([categoryId], map: "materials_categoryId_fkey")
+  @@index([supplierId], map: "materials_supplierId_fkey")
+  @@index([unitId], map: "materials_unitId_fkey")
+  @@map("materials")
+}
+
+model MaterialStock {
+  id                 String           @id @default(uuid())
+  materialId         Int
+  warehouseSectionId String
+  stock              Float?
+  minStock           Float?
+  maxStock           Float?
+  warehouseId        String?
+  material           Material         @relation(fields: [materialId], references: [id])
+  warehouse          Warehouse?       @relation(fields: [warehouseId], references: [id])
+  warehouseSection   WarehouseSection @relation(fields: [warehouseSectionId], references: [id])
+
+  @@unique([materialId, warehouseId])
+  @@unique([materialId, warehouseSectionId])
+  @@index([warehouseId], map: "material_stocks_warehouseId_fkey")
+  @@index([warehouseSectionId], map: "material_stocks_warehouseSectionId_fkey")
+  @@map("material_stocks")
+}

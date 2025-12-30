@@ -1,0 +1,131 @@
+model Quotation {
+  id                String          @id @default(uuid())
+  folio             String?         @unique
+  clientId          String
+  projectId         String?
+  warehouseId       String
+  createdById       String
+  status            QuotationStatus @default(DRAFT)
+
+  // Financiero
+  subtotal          Decimal         @db.Decimal(18, 2)
+  taxRate           Decimal         @default(0) @db.Decimal(5, 4)
+  taxAmount         Decimal         @db.Decimal(18, 2)
+  total             Decimal         @db.Decimal(18, 2)
+  currency          CurrencyEnum    @default(USD)
+
+  // Terminos
+  paymentTerms           String?         @db.VarChar(255)
+  validUntil             DateTime?
+  estimatedDeliveryDate  DateTime?       // ETA - Fecha estimada de entrega
+  notes                  String?         @db.Text
+  internalComments       String?         @db.Text
+
+  // Aprobacion
+  approvalDate      DateTime?
+  approvedById      String?
+  rejectionReason   String?         @db.Text
+
+  // Deposito
+  depositAmount     Decimal?        @db.Decimal(18, 2)
+  depositReceivedAt DateTime?
+  depositNotes      String?         @db.Text
+
+  // QuickBooks - Estimate
+  qbEstimateListId    String?       @db.VarChar(255)
+  qbEstimateEditSeq   String?       @db.VarChar(255)
+  qbEstimateTxnNumber String?       @db.VarChar(100)
+
+  // QuickBooks - Sales Order
+  qbSalesOrderListId    String?     @db.VarChar(255)
+  qbSalesOrderEditSeq   String?     @db.VarChar(255)
+  qbSalesOrderTxnNumber String?     @db.VarChar(100)
+
+  createdAt         DateTime        @default(now())
+  updatedAt         DateTime        @updatedAt
+
+  // Relaciones
+  client            Client          @relation(fields: [clientId], references: [id])
+  project           Project?        @relation(fields: [projectId], references: [id])
+  warehouse         Warehouse       @relation(fields: [warehouseId], references: [id])
+  createdBy         User            @relation("QuotationCreatedBy", fields: [createdById], references: [id])
+  approvedBy        User?           @relation("QuotationApprovedBy", fields: [approvedById], references: [id])
+  items             QuotationItem[]
+  queue             QuotationQueue?
+
+  @@index([clientId])
+  @@index([projectId])
+  @@index([warehouseId])
+  @@index([createdById])
+  @@index([approvedById])
+  @@index([status])
+  @@index([folio])
+  @@map("quotations")
+}
+
+model QuotationItem {
+  id             String    @id @default(uuid())
+  quotationId    String
+  materialId     Int
+  description    String?   @db.Text
+  quantity       Decimal   @db.Decimal(18, 4)
+  unit           String?
+  unitPrice      Decimal   @db.Decimal(18, 4)
+  discountRate   Decimal   @default(0) @db.Decimal(5, 4)
+  discountAmount Decimal   @default(0) @db.Decimal(18, 2)
+  lineTotal      Decimal   @db.Decimal(18, 2)
+  notes          String?   @db.Text
+  sortOrder      Int       @default(0)
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+
+  quotation      Quotation @relation(fields: [quotationId], references: [id], onDelete: Cascade)
+  material       Material  @relation(fields: [materialId], references: [id])
+
+  @@index([quotationId])
+  @@index([materialId])
+  @@map("quotation_items")
+}
+
+model QuotationQueue {
+  id          String               @id @default(uuid())
+  quotationId String               @unique
+  queueType   QuotationQueueType   @default(ESTIMATE)
+  status      QuotationQueueStatus @default(PENDING)
+  qbXml       String?              @db.MediumText
+  jsonData    Json
+  error       String?              @db.Text
+  retries     Int                  @default(0)
+  createdAt   DateTime             @default(now())
+  updatedAt   DateTime             @updatedAt
+
+  quotation   Quotation            @relation(fields: [quotationId], references: [id], onDelete: Cascade)
+
+  @@index([quotationId])
+  @@index([status])
+  @@map("quotation_queue")
+}
+
+enum QuotationStatus {
+  DRAFT
+  DRAWING              // En proceso de dibujos/planos
+  SENT_TO_QB
+  PENDING_APPROVAL
+  APPROVED
+  REJECTED
+  DEPOSIT_RECEIVED
+  SALES_ORDER_CREATED
+  CANCELLED
+}
+
+enum QuotationQueueType {
+  ESTIMATE
+  SALES_ORDER
+}
+
+enum QuotationQueueStatus {
+  PENDING
+  PROCESSING
+  COMPLETED
+  FAILED
+}

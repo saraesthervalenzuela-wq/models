@@ -1,0 +1,12 @@
+model Currency {
+  id        String   @id @default(uuid())
+  code      String   @db.VarChar(3)
+  name      String   @db.VarChar(255)
+  price     Float
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  updatedBy String   @default("system") @db.VarChar(255)
+
+  @@index([code])
+  @@map("currencies")
+}

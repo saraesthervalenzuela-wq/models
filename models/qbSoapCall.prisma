@@ -1,0 +1,22 @@
+model QbSoapCall {
+  id          String       @id @default(cuid())
+  action      QbSoapAction
+  requestXml  String       @db.MediumText
+  responseXml String?      @db.MediumText
+  ok          Boolean      @default(false)
+  error       String?
+  createdAt   DateTime     @default(now())
+
+  @@index([action, createdAt])
+}
+
+enum QbSoapAction {
+  authenticate
+  serverVersion
+  clientVersion
+  connectionError
+  closeConnection
+  getLastError
+  sendRequestXML
+  receiveResponseXML
+}

@@ -1,0 +1,26 @@
+model Project {
+  id             String        @id @default(uuid())
+  name           String
+  description    String?
+  status         StatusEnum    @default(ACTIVE)
+  qbListId       String?       @db.VarChar(255)
+  qbEditSequence String?       @db.VarChar(255)
+  poNumber       String?       @db.VarChar(255)
+  terms          String?       @db.VarChar(255)
+  nameAddress    String?       @db.VarChar(255)
+  shipTo         String?       @db.VarChar(255)
+  salesRep       String?       @db.VarChar(255)
+  workOrder      String?       @db.VarChar(255)
+  csr            String?       @db.VarChar(255)
+  contact        String?       @db.VarChar(255)
+  estimateNumber String?       @db.VarChar(255)
+  subTotal       Decimal?      @db.Decimal(18, 2)
+  total          Decimal?      @db.Decimal(18, 2)
+  tax            Decimal?      @db.Decimal(18, 2)
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
+  requisitions   Requisition[]
+  quotations     Quotation[]
+
+  @@map("projects")
+}

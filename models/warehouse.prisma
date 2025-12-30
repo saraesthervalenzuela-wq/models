@@ -1,0 +1,13 @@
+model Warehouse {
+  id           String             @id @default(uuid())
+  name         String
+  address      String?
+  deleted      Boolean            @default(false)
+  sendToQb     Boolean            @default(false)
+  stocks       MaterialStock[]
+  requisitions Requisition[]
+  sections     WarehouseSection[]
+  quotations   Quotation[]
+
+  @@map("warehouses")
+}

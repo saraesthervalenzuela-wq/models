@@ -1,0 +1,9 @@
+model Unit {
+  id          String     @id @default(uuid())
+  name        String
+  description String?
+  deleted     Boolean    @default(false)
+  materials   Material[]
+
+  @@map("units")
+}

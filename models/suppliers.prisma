@@ -1,0 +1,21 @@
+model Supplier {
+  id                        String            @id @default(uuid())
+  name                      String
+  address                   String?
+  phone                     String
+  email                     String
+  notes                     String?
+  website                   String?
+  contact                   String?
+  status                    StatusEnum        @default(ACTIVE)
+  rfc                       String?
+  lastPurchase              DateTime?
+  zipCode                   String?
+  deleted                   Boolean           @default(false)
+  materials                 Material[]
+  suggestedRequisitionItems RequisitionItem[]
+
+  @@unique([name, email])
+  @@index([name, email])
+  @@map("suppliers")
+}

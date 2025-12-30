@@ -1,0 +1,10 @@
+model Category {
+  id          String     @id @default(uuid())
+  name        String
+  description String?
+  fullName    String?    @db.VarChar(255)
+  deleted     Boolean    @default(false)
+  materials   Material[]
+
+  @@map("categories")
+}

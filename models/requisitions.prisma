@@ -1,0 +1,99 @@
+model Requisition {
+  id           String                @id @default(uuid())
+  folio        String?               @unique
+  requesterId  String
+  status       RequisitionStatus     @default(PENDING_APPROVAL)
+  requestedAt  DateTime              @default(now())
+  requiredAt   DateTime?
+  comments     String?               @db.Text
+  warehouseId  String?
+  customerId   String?
+  listId       String?               @db.VarChar(255)
+  editSequence String?               @db.VarChar(255)
+  projectId    String?
+  createdAt    DateTime              @default(now())
+  updatedAt    DateTime              @updatedAt
+  approvals    RequisitionApproval[]
+  items        RequisitionItem[]
+  queue        RequisitionQueue?
+  customer     Client?               @relation(fields: [customerId], references: [id])
+  project      Project?              @relation(fields: [projectId], references: [id])
+  requester    User                  @relation(fields: [requesterId], references: [id])
+  warehouse    Warehouse?            @relation(fields: [warehouseId], references: [id])
+
+  @@index([requesterId, status, requestedAt])
+  @@index([status, requestedAt])
+  @@index([projectId])
+  @@index([customerId], map: "requisitions_customerId_fkey")
+  @@index([warehouseId], map: "requisitions_warehouseId_fkey")
+  @@map("requisitions")
+}
+
+model RequisitionItem {
+  id                  String                @id @default(uuid())
+  requisitionId       String
+  materialId          Int
+  quantity            Decimal               @db.Decimal(18, 4)
+  unit                String?
+  neededBy            DateTime?
+  notes               String?               @db.Text
+  suggestedSupplierId String?
+  status              RequisitionItemStatus @default(REQUESTED)
+  orderedQty          Decimal               @default(0.0000) @db.Decimal(18, 4)
+  receivedQty         Decimal               @default(0.0000) @db.Decimal(18, 4)
+  createdAt           DateTime              @default(now())
+  updatedAt           DateTime              @updatedAt
+  material            Material              @relation(fields: [materialId], references: [id])
+  requisition         Requisition           @relation(fields: [requisitionId], references: [id], onDelete: Cascade)
+  suggestedSupplier   Supplier?             @relation(fields: [suggestedSupplierId], references: [id])
+
+  @@index([requisitionId])
+  @@index([materialId])
+  @@index([status])
+  @@index([suggestedSupplierId])
+  @@map("requisition_items")
+}
+
+model RequisitionApproval {
+  id            String           @id @default(uuid())
+  requisitionId String
+  approverId    String
+  stepOrder     Int              @default(1)
+  decision      ApprovalDecision @default(PENDING)
+  decidedAt     DateTime?
+  comments      String?          @db.Text
+  createdAt     DateTime         @default(now())
+  updatedAt     DateTime         @updatedAt
+  approver      User             @relation(fields: [approverId], references: [id])
+  requisition   Requisition      @relation(fields: [requisitionId], references: [id], onDelete: Cascade)
+
+  @@unique([requisitionId, stepOrder])
+  @@index([requisitionId, stepOrder])
+  @@index([approverId, decision])
+  @@map("requisition_approvals")
+}
+
+enum RequisitionStatus {
+  DRAFT
+  PENDING_APPROVAL
+  APPROVED
+  REJECTED
+  ORDERED
+  PARTIALLY_FULFILLED
+  FULFILLED
+  CANCELLED
+}
+
+enum RequisitionItemStatus {
+  REQUESTED
+  ORDERED
+  PARTIALLY_RECEIVED
+  RECEIVED
+  CANCELLED
+}
+
+enum ApprovalDecision {
+  PENDING
+  APPROVED
+  REJECTED
+}

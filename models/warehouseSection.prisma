@@ -1,0 +1,11 @@
+model WarehouseSection {
+  id          String          @id @default(uuid())
+  name        String
+  warehouseId String
+  deleted     Boolean         @default(false)
+  stocks      MaterialStock[]
+  warehouse   Warehouse       @relation(fields: [warehouseId], references: [id])
+
+  @@index([warehouseId], map: "warehouse_sections_warehouseId_fkey")
+  @@map("warehouse_sections")
+}

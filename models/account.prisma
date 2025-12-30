@@ -1,0 +1,19 @@
+model accounts {
+  id                 String    @id @db.VarChar(255)
+  qbListId           String    @unique(map: "qbListId") @db.VarChar(255)
+  qbEditSequence     String?   @db.VarChar(255)
+  name               String    @db.VarChar(255)
+  fullName           String    @db.VarChar(500)
+  accountType        String    @db.VarChar(100)
+  specialAccountType String?   @db.VarChar(100)
+  accountNumber      String?   @db.VarChar(50)
+  description        String?   @db.Text
+  balance            Decimal?  @db.Decimal(18, 2)
+  isActive           Boolean?  @default(true)
+  createdAt          DateTime? @default(now()) @db.DateTime(0)
+  updatedAt          DateTime? @default(now()) @db.DateTime(0)
+
+  @@index([accountType], map: "idx_accountType")
+  @@index([fullName], map: "idx_fullName")
+  @@index([qbListId], map: "idx_qbListId")
+}

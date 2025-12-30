@@ -1,0 +1,24 @@
+model ItemsQueue {
+  id         String           @id @default(uuid())
+  createdAt  DateTime         @default(now())
+  updatedAt  DateTime         @updatedAt
+  materialId Int?             @unique
+  productId  String?          @unique
+  status     ItemsQueueStatus @default(PENDING)
+  qbXml      String           @db.Text
+  jsonData   Json
+  error      String?          @db.Text
+  retries    Int              @default(0)
+  material   Material?        @relation(fields: [materialId], references: [id])
+  product    Product?         @relation(fields: [productId], references: [id])
+
+  @@index([materialId])
+  @@index([productId])
+  @@map("items_queue")
+}
+
+enum ItemsQueueStatus {
+  PENDING
+  COMPLETED
+  FAILED
+}

@@ -1,0 +1,16 @@
+model Product {
+  id             String       @id @default(uuid())
+  name           String
+  description    String
+  price          Decimal
+  costPrice      Decimal
+  account        String?      @db.VarChar(255)
+  status         StatusEnum   @default(ACTIVE)
+  deleted        Boolean      @default(false)
+  currency       CurrencyEnum @default(USD)
+  qbListId       String?      @db.VarChar(255)
+  qbEditSequence String?      @db.VarChar(255)
+  itemsQueue     ItemsQueue?
+
+  @@map("products")
+}

@@ -1,0 +1,18 @@
+model QbJobAttempt {
+  id            String    @id @default(cuid())
+  jobId         String
+  attemptNo     Int
+  requestId     String    @unique
+  requestQbxml  String    @db.Text
+  responseQbxml String?   @db.Text
+  qbStatusCode  Int?
+  qbStatusMsg   String?
+  qbSeverity    String?
+  progress      Int?
+  startedAt     DateTime  @default(now())
+  finishedAt    DateTime?
+  job           QbJob     @relation(fields: [jobId], references: [id])
+
+  @@unique([jobId, attemptNo])
+  @@index([jobId, startedAt])
+}

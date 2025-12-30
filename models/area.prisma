@@ -1,0 +1,10 @@
+model Area {
+  id          String       @id @default(uuid())
+  name        String       @db.VarChar(255)
+  deleted     Boolean      @default(false)
+  departments Department[]
+  users       User[]
+
+  @@index([name])
+  @@map("areas")
+}

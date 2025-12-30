@@ -1,0 +1,26 @@
+model QbJob {
+  id             String           @id @default(cuid())
+  type           QbSoapActionType
+  status         QbJobStatus      @default(PENDING)
+  idempotencyKey String?          @unique
+  requestQbxml   String
+  createdAt      DateTime         @default(now())
+  updatedAt      DateTime         @updatedAt
+  attempts       QbJobAttempt[]
+
+  @@index([type, idempotencyKey, createdAt])
+}
+
+enum QbSoapActionType {
+  ITEM_QUERY
+  ITEM_MOD
+  CUSTOMER_QUERY
+}
+
+enum QbJobStatus {
+  PENDING
+  IN_PROGRESS
+  SUCCEEDED
+  FAILED
+  DEAD
+}
